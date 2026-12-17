@@ -92,16 +92,14 @@ def compute_20yr_TStercile_climatology(date_str, ibtracs, savedir):
     date = datetime.strptime(date_str,'%Y%m%d')
     
     # reduce number of years for quick processing (stuck to 21 and 0 in case of overlap into previous year, i.e. Dec to Jan)
-    fc_year = date.year
-    lower_year = fc_year-21
-    upper_year = fc_year
-
     storms = ibtracs.copy()
     storms['lon'] = ((storms['lon'] + 180) % 360) - 180
 
-    storms = storms.where(storms['time'].dt.year >= lower_year,drop=True)
-    storms = storms.where(storms['time'].dt.year <= upper_year,drop=True)
-
+    earliest_date = date + relativedelta(years=-20, days=-4)
+    latest_date = date + relativedelta(years=-1, days=11) # -4 days + one week
+    
+    storms = storms.where((storms['time'] >= np.datetime64(earliest_date)) & (storms['time'] < np.datetime64(latest_date)),drop=True) # only select storms that will be valid.
+    
     print (f"full IBTRACS dataset loaded")
 
     # set empty arrays
@@ -132,8 +130,8 @@ def compute_20yr_TStercile_climatology(date_str, ibtracs, savedir):
         
         count_nstormdays_in_week = np.asarray(count_nstormdays_in_week)
     
-        lower_terciles_nstormdays.append(np.percentile(count_nstormdays_in_week,1/3*100.0))
-        upper_terciles_nstormdays.append(np.percentile(count_nstormdays_in_week,2/3*100.0))
+        lower_terciles_nstormdays.append(np.nanpercentile(count_nstormdays_in_week,1/3*100.0))
+        upper_terciles_nstormdays.append(np.nanpercentile(count_nstormdays_in_week,2/3*100.0))
     
     lower_tercile_nstormdays = np.asarray(lower_terciles_nstormdays)
     upper_tercile_nstormdays = np.asarray(upper_terciles_nstormdays)

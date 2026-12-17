@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2024 European Centre for Medium-Range Weather Forecasts (ECMWF)
 # SPDX-License-Identifier: Apache-2.0
 
-# script to plot AI Weather Quest quintile probability forecast
+# script to plot AI Weather Quest quintile probability forecast, MJO phase probabilities and TS tercile-based probability maps!
 from matplotlib.ticker import (MultipleLocator, FormatStrFormatter,
                                AutoMinorLocator)
 import matplotlib.pyplot as plt
@@ -310,7 +310,7 @@ def plot_MJO_forecast(forecast,local_destination=None,format='jpg'):
     for time in forecast.valid_time:
         lead_time = time-forecast.forecast_issue_date
         lead_time_days = lead_time.astype('timedelta64[D]').item().days
-        panel_titles.append(f"Lead time: {lead_time_days} days. Valid date: {pd.to_datetime(time.values).strftime('%Y%m%d')}")
+        panel_titles.append(f"Lead time: {lead_time_days+1} days. Valid date: {pd.to_datetime(time.values).strftime('%Y%m%d')}")
 
     fig, axes = plt.subplots(2, 2, figsize=(10, 10))
     for ax, data, title in zip(axes.flatten(), np.transpose(forecast.values)*100,
@@ -593,14 +593,17 @@ def plot_TS_forecast(forecast,local_destination=None,format='jpg'):
     "SEIO":  (90, -25),     # Southeast Indian
      }
 
-    # get month of forecasted period
+    # get month of forecasted period. Uses mid-point of week-3 forecast every time!
     fc_lt_DAYS = (forecast.forecast_period_start - forecast.forecast_issue_date) / np.timedelta64(1, 'D')
     if fc_lt_DAYS > 18.0: # if week 4 lead time, subtract a week due to week 13 predictions!
         start_fc_day = forecast.forecast_period_start.values - np.timedelta64(7,'D')
+        end_fc_day = forecast.forecast_period_end.values - np.timedelta64(7,'D')
     else:
         start_fc_day = forecast.forecast_period_start.values
+        end_fc_day = forecast.forecast_period_end.values
+    mid_fc_day = start_fc_day + (end_fc_day - start_fc_day) / 2
     # if week 4 lead time, need to subtract a week
-    fc_month = pd.Timestamp(start_fc_day).month
+    fc_month = pd.Timestamp(mid_fc_day).month
 
     fig, ax = plt.subplots(1,1,figsize=[6.4,3.5],gridspec_kw=dict(hspace=0.0),subplot_kw=dict(projection=ccrs.PlateCarree(central_longitude=180.0)))
     # generate colormap
