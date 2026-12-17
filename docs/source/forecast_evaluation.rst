@@ -68,7 +68,7 @@ The *retrieve_weekly_obs* function downloads the requested set of observations t
 
 The *retrieve_weekly_obs* function returns the dataset used for forecast evaluation. 
 
-All variables mentioned above are derived using **ERA5T** data. Weekly-mean temperature and mean sea level pressure are calculated from six-hourly data (00, 06, 12, and 18 UTC), while hourly data is used for precipitation. 
+All variables mentioned above are derived using **ERA5T** data. Weekly-mean temperature and mean sea level pressure are calculated from six-hourly data (00, 06, 12, and 18 UTC), while hourly data is used for precipitation. All variables are interpolated to the 1.5 degree grid using linear interpolation. 
 
 **Filename convention**
 
@@ -465,7 +465,7 @@ Example evaluating an MJO forecast
    # compute global RPSS
    BSS = 1 - BS_fc/BS_clim
 
-Period-averaged BSSs are calculated as the mean of individual forecast BSS values over all forecast initialisation dates within the competitive period.
+Period-averaged BSSs are calculated by first averaging the forecast and climatological Brier Scores over all forecast initialisation dates within the competitive period, and then calculating the BSS from these period-averaged scores.
 
 Tropical storm days (TS)
 ---------------------------------------------------
