@@ -93,8 +93,16 @@ def conditional_obs_probs(obs,quintile_bounds):
     all_crit = all_crit.assign_coords({quantile_name: (quantile_name,np.arange(num_quantiles+1))})
 
     # 28th July 2025 change - when all quintiles equal the same value, i.e. 0 mm precipitation for all five quintiles, i.e. desert, mask out values with np.nan
-    all_equal = (quintile_bounds.min(dim=quantile_name) == quintile_bounds.max(dim=quantile_name))
-    all_crit = all_crit.where(~all_equal)
+    
+    # addition added for TS days
+    if quantile_name == 'tercile':
+        # Assign zero observed storm days to the lowest tercile
+        zero_obs = (obs == 0)
+
+        all_crit = xr.where(zero_obs & (all_crit[quantile_name] == 0),True,xr.where(zero_obs, False, all_crit)).transpose(*all_crit.dims).astype(int)
+    else: 
+        all_equal = (quintile_bounds.min(dim=quantile_name) == quintile_bounds.max(dim=quantile_name))
+        all_crit = all_crit.where(~all_equal)
 
     return all_crit
 
