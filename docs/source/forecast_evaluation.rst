@@ -504,7 +504,7 @@ The **retrieve_weekly_obs** function downloads the requested set of observations
 
 The **retrieve_weekly_obs** function returns the dataset used for forecast evaluation.
 
-The number of tropical storm days (**TS**) is derived from the latest release of **IBTRACS v04r01**. These values are cross-checked against tropical storm observation files received at ECMWF from Regional Specialised Meteorological Centres (RSMCs) in BUFR format to ensure consistency.
+The number of tropical storm days (**TS**) is derived from the latest release of **IBTRACS v04r01**. These values are cross-checked against tropical storm observation files received at ECMWF from Regional Specialised Meteorological Centres (RSMCs) in BUFR format to ensure consistency. To avoid double-counting, storms with different identifiers are treated as distinct only if their centres are separated by at least 100 km on the same date.
 
 **Filename convention**
 Downloaded observations follow this naming pattern:
