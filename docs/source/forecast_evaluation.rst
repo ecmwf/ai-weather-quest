@@ -549,7 +549,6 @@ Example: Retrieving required datasets
 
 This example retrieves all necessary datasets for evaluating tropical storm day forecasts for the week starting June 15th 2026.
 
-
 Evaluating TS forecasts using retrieved data
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 After downloading weekly observations of tropical storm days and climatological tercile boundaries, you can evaluate your forecast.
@@ -565,10 +564,13 @@ The *conditional_obs_probs* function determines observed probabilities within a 
 
 .. code-block:: python
 
-  obs_pbs = forecast_evaluation.conditional_obs_probs(<<obs>>,<<tercile_bounds>>)
+  obs_pbs = forecast_evaluation.conditional_obs_probs(<<obs>>,<<tercile_bounds>>, TS_DJF26=False)
 
 - **obs** (*xarray.DataArray*): Weekly observations.
 - **tercile_bounds** (*xarray.DataArray*): Climatological tercile boundaries.
+- **TS_DJF26** (*bool*, default=False): When True, applies the DJF 2026/27 transitional classification. When False, applies the revised classification introduced for MAM 2027.
+
+For tropical storm days, observations are not masked when tercile thresholds are identical; observations equal to the common threshold are assigned to the middle tercile. When the lower threshold is zero and the upper threshold exceeds one, zero observations are assigned to the middle tercile during DJF 2026/27 and the lower tercile from MAM 2027 onwards.
 
 Calculate Ranked Probability Skill Score
 """""""""""""""""""""""""""""""""""""""""""""""""
