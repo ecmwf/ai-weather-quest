@@ -51,7 +51,7 @@ def calculate_global_mean(score):
     score_mean = score.mean(('latitude','longitude'),skipna=True)
     return score_mean
 
-def conditional_obs_probs(obs,quintile_bounds):
+def conditional_obs_probs(obs,quintile_bounds,TS_DJF26=False):
     # allowing multiple quantile names due to terciles for TSs
     valid_names = {"tercile", "quintile", "quantile"}
 
@@ -97,16 +97,19 @@ def conditional_obs_probs(obs,quintile_bounds):
         qlow = quintile_bounds.isel(tercile=0)
         qhigh = quintile_bounds.isel(tercile=1)
 
-        # Only apply special treatment when obs = 0 and qlow = 0
-        zero_obs = (obs == 0) & (qlow == 0)
-
-        # If qhigh <= 1, assign zero observations to middle tercile
-        # If qhigh > 1, assign zero observations to lowest tercile
-        target_tercile = xr.where(qhigh <= 1.0, 1, 0)
-        all_crit = xr.where(zero_obs,all_crit[quantile_name] == target_tercile,all_crit).transpose(*all_crit.dims).astype(int)
-
+        if not TS_DJF26:
+            # New classification (v3.36 onwards and applied from MAM27 to public leaderboards)
+            # Only apply special treatment when obs = 0 and qlow = 0
+            zero_obs = (obs == 0) & (qlow == 0)
+    
+            # If qhigh <= 1, assign zero observations to middle tercile
+            # If qhigh > 1, assign zero observations to lowest tercile
+            target_tercile = xr.where(qhigh <= 1.0, 1, 0)
+            all_crit = xr.where(zero_obs,all_crit[quantile_name] == target_tercile,all_crit).transpose(quantile_name, ...).astype(int)
+    
         # If both thresholds equal the observation,
-        # assign the observation to the middle tercile
+        # assign the observation to the middle tercile.
+        # Applied to all seasons including DJF26.
         equal_bounds_obs = (qlow == qhigh) & (obs == qlow)
         all_crit = xr.where(equal_bounds_obs,all_crit[quantile_name] == 1,all_crit).transpose(quantile_name, ...).astype(int)
     else:
